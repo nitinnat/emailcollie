@@ -1,6 +1,8 @@
-# gmail-parser
+# EmailCollie
 
-Python library for Gmail email processing with semantic search, plus a local dashboard (FastAPI + React) for exploration and management. Zero-setup -- uses ChromaDB (embedded) so no database server required.
+**Herd your inbox.** EmailCollie is a local dashboard and Python library that pulls your Gmail into an embedded vector store, so you can search it by meaning, see where your email comes from, pull out spending and action items, and clean up subscriptions and noise in bulk. Everything runs on your machine with ChromaDB (embedded), so there is no database server to set up.
+
+The Python package is `gmail_parser`.
 
 ## Features
 
@@ -46,8 +48,8 @@ The Gmail API is **free** -- no billing or credit card needed.
 **Clone and develop locally:**
 
 ```bash
-git clone https://github.com/nitinnat/gmail-parser.git
-cd gmail-parser
+git clone https://github.com/nitinnat/emailcollie.git
+cd emailcollie
 poetry install
 ```
 
@@ -55,10 +57,10 @@ poetry install
 
 ```bash
 # via poetry
-poetry add git+https://github.com/nitinnat/gmail-parser.git
+poetry add git+https://github.com/nitinnat/emailcollie.git
 
 # via pip
-pip install git+https://github.com/nitinnat/gmail-parser.git
+pip install git+https://github.com/nitinnat/emailcollie.git
 ```
 
 ### 3. Authenticate and ingest

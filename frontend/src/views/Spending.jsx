@@ -20,6 +20,12 @@ function fmtAmount(amount, currency) {
   return `${sym}${Number(amount).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
 }
 
+const AXIS_FMT = new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 })
+
+function fmtAxis(v) {
+  return `$${AXIS_FMT.format(v)}`
+}
+
 function ChartTip({ active, payload, label }) {
   if (!active || !payload?.length) return null
   return (
@@ -207,7 +213,7 @@ export default function Spending() {
             }} style={{ cursor: 'pointer' }}>
               <CartesianGrid stroke="rgba(255,255,255,0.04)" vertical={false} />
               <XAxis dataKey="period" tick={{ fill: '#aaa', fontSize: 10, fontFamily: 'JetBrains Mono' }} axisLine={false} tickLine={false} />
-              <YAxis tick={{ fill: '#aaa', fontSize: 10, fontFamily: 'JetBrains Mono' }} axisLine={false} tickLine={false} width={55} tickFormatter={v => `$${(v/1000).toFixed(0)}k`} />
+              <YAxis tick={{ fill: '#aaa', fontSize: 10, fontFamily: 'JetBrains Mono' }} axisLine={false} tickLine={false} width={55} tickFormatter={fmtAxis} />
               <Tooltip content={<ChartTip />} cursor={{ fill: 'rgba(255,255,255,0.03)' }} />
               <Bar dataKey={primaryCurrency} radius={[2,2,0,0]}>
                 {monthly.map(e => (

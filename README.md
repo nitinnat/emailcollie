@@ -131,7 +131,7 @@ Spending workflow:
 - Click “Reprocess” to extract expenses from existing emails
 - Use the transactions table for ongoing review
 
-Default: a rule is created for the Gmail label `Expenses`.
+Default: a rule is created for the Gmail label `Expenses`. Rules are saved to `<chroma_persist_dir>/expense_rules.json`; see [`docs/expense_rules.example.json`](docs/expense_rules.example.json) for sender and keyword rules.
 
 ### Authentication (required for dashboard)
 
@@ -151,6 +151,13 @@ For local dev without auth (optional):
 
 ```bash
 DASHBOARD_AUTH_ENABLED=false
+```
+
+Auto-sync (incremental sync on a timer) is off by default. Toggle it from the sync bar; the choice is saved to `<chroma_persist_dir>/auto_sync.json`. Defaults for fresh installs:
+
+```bash
+DASHBOARD_AUTO_SYNC_ENABLED=false
+DASHBOARD_AUTO_SYNC_INTERVAL_MINUTES=15
 ```
 
 Notes:

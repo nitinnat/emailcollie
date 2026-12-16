@@ -187,7 +187,8 @@ Caches are invalidated on:
 ## Concurrency and Background Work
 
 - Full/incremental sync runs in background threads
-- Auto-sync loop wakes every minute to check schedule
+- Auto-sync loop wakes every 10s to check schedule; runs an incremental sync every `DASHBOARD_AUTO_SYNC_INTERVAL_MINUTES`
+- Auto-sync on/off is persisted in `<chroma_persist_dir>/auto_sync.json`; `invalid_grant` pauses it in memory and the next login resumes it only if the saved choice is on
 - Shared state guarded by a thread lock
 - Log aggregation combines API logs and optional script log file
 
@@ -217,6 +218,8 @@ Dashboard-specific env vars (no prefix):
 - `DASHBOARD_GOOGLE_REDIRECT_URI` — e.g. `https://emailcollie.yourdomain.com/api/auth/callback`
 - `DASHBOARD_ALLOWED_EMAIL` — single email address allowed to log in
 - `DASHBOARD_HTTPS_ONLY` — set `true` in production for secure cookies
+- `DASHBOARD_AUTO_SYNC_ENABLED` — auto-sync default when no saved choice exists (default `false`)
+- `DASHBOARD_AUTO_SYNC_INTERVAL_MINUTES` — auto-sync interval (default `15`)
 - `GOOGLE_API_KEY` — for any generative API calls (digest, etc.)
 
 ## Security and Privacy

@@ -149,6 +149,13 @@ For local dev without auth (optional):
 DASHBOARD_AUTH_ENABLED=false
 ```
 
+Auto-sync (incremental sync on a timer) is off by default. Toggle it from the sync bar; the choice is saved to `<chroma_persist_dir>/auto_sync.json`. Defaults for fresh installs:
+
+```bash
+DASHBOARD_AUTO_SYNC_ENABLED=false
+DASHBOARD_AUTO_SYNC_INTERVAL_MINUTES=15
+```
+
 Notes:
 - The dashboard expects existing OAuth setup (`examples/01_setup.py`) and a local ChromaDB store.
 - If you recently upgraded scopes to `gmail.modify`, delete `token.json` and re-run setup.

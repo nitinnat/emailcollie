@@ -97,10 +97,7 @@ def _load_rules() -> dict:
         return json.loads(_RULES_FILE.read_text())
     return {
         "rules": [
-            {"name": "Chase Transactions", "senders": [], "keywords": ["you made a $"], "labels": [], "match_categories": [], "category": "Uncategorized", "system": True},
-            {"name": "Privacy.com", "senders": [], "keywords": ["was authorized at"], "labels": [], "match_categories": [], "category": "Uncategorized", "system": True},
-            {"name": "Amex Large Purchases", "senders": [], "keywords": ["large purchase approved"], "labels": [], "match_categories": [], "category": "Uncategorized", "system": True},
-            {"name": "WF Credit Card", "senders": [], "keywords": ["credit card purchase of"], "labels": [], "match_categories": [], "category": "Uncategorized", "system": True},
+            {"name": "Expenses Label", "senders": [], "keywords": [], "labels": ["Expenses"], "match_categories": [], "category": "Uncategorized", "system": True},
             {"name": "Custom Senders", "senders": [], "keywords": [], "labels": [], "match_categories": [], "category": "Uncategorized", "system": False},
         ],
         "include_ids": [],

@@ -1,0 +1,8 @@
+{
+  "rules": [
+    {"name": "Expenses Label", "senders": [], "keywords": [], "labels": ["Expenses"], "match_categories": [], "category": "Uncategorized", "system": true},
+    {"name": "Card Alerts", "senders": [], "keywords": ["transaction alert", "purchase of $"], "labels": [], "match_categories": [], "category": "Uncategorized", "system": false},
+    {"name": "Receipts", "senders": ["receipts@example.com"], "keywords": [], "labels": [], "match_categories": [], "category": "Shopping", "system": false}
+  ],
+  "include_ids": []
+}

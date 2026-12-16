@@ -127,7 +127,7 @@ Spending workflow:
 - Click “Reprocess” to extract expenses from existing emails
 - Use the transactions table for ongoing review
 
-Default: a rule is created for the Gmail label `Expenses`.
+Default: a rule is created for the Gmail label `Expenses`. Rules are saved to `<chroma_persist_dir>/expense_rules.json`; see [`docs/expense_rules.example.json`](docs/expense_rules.example.json) for sender and keyword rules.
 
 ### Authentication (required for dashboard)
 

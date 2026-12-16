@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { api } from '../api'
-import { ALL_CATEGORIES, CATEGORY_COLORS } from '../categories'
+import { CATEGORY_COLORS } from '../categories'
 
 const GRID = '32px 1fr 80px 64px 90px 80px 150px 120px'
 const SUB_GRID = '32px 1fr 80px 64px 90px 80px 120px'
@@ -24,10 +24,14 @@ export default function Senders() {
   const [loading, setLoading] = useState(true)
   const [subsLoading, setSubsLoading] = useState(false)
   const [trashingAll, setTrashingAll] = useState(false)
+  const [categoryColors, setCategoryColors] = useState(CATEGORY_COLORS)
   const navigate = useNavigate()
 
   useEffect(() => {
     api.analytics.senders(200).then((d) => { setSenders(d); setLoading(false) })
+    api.categories.custom().then((custom) =>
+      setCategoryColors({ ...CATEGORY_COLORS, ...Object.fromEntries(custom.map((c) => [c.name, c.color])) }),
+    )
   }, [])
 
   useEffect(() => {
@@ -130,6 +134,7 @@ export default function Senders() {
                   key={s.sender}
                   s={s}
                   i={i}
+                  categoryColors={categoryColors}
                   onTrash={() => trashSender(s.sender)}
                   onView={() => navigate(`/browse?sender=${encodeURIComponent(s.sender)}`)}
                   onCategoryChange={(cat) => updateCategory(s.sender, cat)}
@@ -212,7 +217,7 @@ function SubRow({ s, i, onTrash, onView }) {
   )
 }
 
-function SenderRow({ s, i, onTrash, onView, onCategoryChange }) {
+function SenderRow({ s, i, categoryColors, onTrash, onView, onCategoryChange }) {
   const [hover, setHover] = useState(false)
   const [category, setCategory] = useState(s.category || 'Other')
   const [saving, setSaving] = useState(false)
@@ -226,7 +231,7 @@ function SenderRow({ s, i, onTrash, onView, onCategoryChange }) {
     setSaving(false)
   }
 
-  const color = CATEGORY_COLORS[category] || '#aaaaaa'
+  const color = categoryColors[category] || '#aaaaaa'
 
   return (
     <div
@@ -263,8 +268,8 @@ function SenderRow({ s, i, onTrash, onView, onCategoryChange }) {
           className="bg-transparent border-0 outline-none cursor-pointer text-[11px] w-full truncate"
           style={{ color, opacity: saving ? 0.5 : 1 }}
         >
-          {ALL_CATEGORIES.map((cat) => (
-            <option key={cat} value={cat} style={{ color: CATEGORY_COLORS[cat], background: '#111' }}>
+          {Object.entries(categoryColors).map(([cat, catColor]) => (
+            <option key={cat} value={cat} style={{ color: catColor, background: '#111' }}>
               {cat}
             </option>
           ))}

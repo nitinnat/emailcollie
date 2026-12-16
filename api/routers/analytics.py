@@ -6,7 +6,7 @@ from fastapi import APIRouter, Query
 
 from api import cache
 from api.routers.alert_rules import load_rules
-from gmail_parser.categorizer import ALL_CATEGORIES, NOISE
+from gmail_parser.categorizer import NOISE, get_all_category_names
 from gmail_parser.search import EmailSearch
 from gmail_parser.store import EmailStore
 
@@ -24,6 +24,14 @@ _DO_KEYWORDS_RE = re.compile(
     re.IGNORECASE,
 )
 _SUBSCRIPTION_LABELS = frozenset({"CATEGORY_PROMOTIONS", "CATEGORY_SOCIAL", "CATEGORY_UPDATES"})
+
+
+def _category_counts(counter: Counter) -> list[dict]:
+    return sorted(
+        [{"category": cat, "count": counter[cat]} for cat in get_all_category_names() if counter.get(cat, 0) > 0 and cat != NOISE],
+        key=lambda x: x["count"],
+        reverse=True,
+    )
 
 
 @router.get("/overview")
@@ -80,19 +88,13 @@ def overview():
         )
     )
 
-    categories = sorted(
-        [{"category": cat, "count": cat_counter[cat]} for cat in ALL_CATEGORIES if cat_counter.get(cat, 0) > 0 and cat != NOISE],
-        key=lambda x: x["count"],
-        reverse=True,
-    )
-
     result = {
         "total": total,
         "unread": unread,
         "starred": starred,
         "subscription_count": subscription_count,
         "monthly_volume": [{"period": p, "count": c} for p, c in sorted(month_counter.items())],
-        "categories": categories,
+        "categories": _category_counts(cat_counter),
     }
     cache.set("overview", result)
     return result
@@ -125,9 +127,7 @@ def get_labels():
 def get_categories():
     store = EmailStore()
     counter = Counter(m.get("category", "Other") for m in store.get_all_emails(include=["metadatas"])["metadatas"])
-    result = [{"category": cat, "count": counter[cat]} for cat in ALL_CATEGORIES if counter.get(cat, 0) > 0 and cat != NOISE]
-    result.sort(key=lambda x: x["count"], reverse=True)
-    return result
+    return _category_counts(counter)
 
 
 @router.get("/alerts")

@@ -94,22 +94,24 @@ Open http://localhost:5173
 
 <table>
 <tr>
-<td><img src=”public/assets/screenshots/overview.png” width=”420” alt=”Overview”/><br/><b>Overview</b> — inbox stats, volume by month, day-of-week and hour-of-day heatmaps, EDA explorer</td>
-<td><img src=”public/assets/screenshots/browse.png” width=”420” alt=”Browse”/><br/><b>Browse</b> — paginated inbox explorer with sender/label/category filters; inline semantic, fulltext, and hybrid search</td>
+<td width="50%"><img src="docs/screenshots/overview.jpg" alt="Overview"/><br/><b>Overview</b>: inbox stats, volume by month, day-of-week and hour-of-day patterns</td>
+<td width="50%"><img src="docs/screenshots/browse.jpg" alt="Browse"/><br/><b>Browse</b>: inbox explorer with sender, category and label filters, plus semantic, fulltext and hybrid search</td>
 </tr>
 <tr>
-<td><img src=”public/assets/screenshots/categories.png” width=”420” alt=”Categories”/><br/><b>Categories</b> — create custom categories, assign senders or subjects, mark senders as Noise to exclude from analytics</td>
-<td><img src=”public/assets/screenshots/senders.png” width=”420” alt=”Senders”/><br/><b>Senders</b> — top senders ranked by volume with inline category reassignment and one-click trash</td>
+<td width="50%"><img src="docs/screenshots/senders.jpg" alt="Senders"/><br/><b>Senders</b>: top senders by volume with inline category reassignment and one-click trash</td>
+<td width="50%"><img src="docs/screenshots/subscriptions.jpg" alt="Subscriptions"/><br/><b>Subscriptions</b>: detected subscription senders with unsubscribe header detection</td>
 </tr>
 <tr>
-<td><img src=”public/assets/screenshots/subscriptions.png” width=”420” alt=”Subscriptions”/><br/><b>Subscriptions</b> — detected subscription senders with unsubscribe header detection</td>
-<td><img src=”public/assets/screenshots/alerts.png” width=”420” alt=”Alerts”/><br/><b>Alerts</b> — curated watchlist feed, group emails by sender, add notes, bulk mark-read</td>
+<td width="50%"><img src="docs/screenshots/alerts.jpg" alt="Actions"/><br/><b>Actions</b>: action items and deadlines extracted from email, colored by urgency</td>
+<td width="50%"><img src="docs/screenshots/sync.jpg" alt="Sync"/><br/><b>Sync</b>: full and incremental sync controls, auto-sync toggle and the ingest log</td>
 </tr>
 <tr>
-<td><img src=”public/assets/screenshots/rules.png” width=”420” alt=”Rules”/><br/><b>Rules</b> — define sender/keyword/label automation rules with dry-run preview before applying</td>
-<td><img src=”public/assets/screenshots/sync.png” width=”420” alt=”Sync”/><br/><b>Sync</b> — full and incremental sync controls, auto-sync toggle, live log stream</td>
+<td width="50%"><img src="docs/screenshots/categories.jpg" alt="Categories"/><br/><b>Categories</b>: custom categories with assigned senders; Noise is excluded from analytics</td>
+<td width="50%"><img src="docs/screenshots/rules.jpg" alt="Rules"/><br/><b>Rules</b>: sender, keyword and label automation with a dry-run preview before applying</td>
 </tr>
 </table>
+
+<i>Screenshots use synthetic data on <code>.example</code> domains.</i>
 
 ### Dashboard highlights
 

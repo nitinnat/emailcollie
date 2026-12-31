@@ -9,7 +9,7 @@ from gmail_parser.llm_client import LLMError, call_llm
 
 logger = logging.getLogger(__name__)
 
-_BATCH_SIZE = 40
+_BATCH_SIZE = 20
 _MAX_WORKERS = 8
 
 # Spending transaction schema (stored as spending_json in ChromaDB):

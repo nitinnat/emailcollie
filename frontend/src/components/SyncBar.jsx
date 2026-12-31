@@ -83,7 +83,7 @@ export default function SyncBar() {
           }}
         />
         {syncing
-          ? <span style={{ color: 'var(--accent)' }}>syncing…</span>
+          ? <span style={{ color: 'var(--accent)' }}>Full Sync · 90d…</span>
           : <span className="text-base-400">idle</span>
         }
       </span>
@@ -129,7 +129,7 @@ export default function SyncBar() {
         onMouseEnter={(e) => { if (!syncing) e.currentTarget.style.background = 'rgba(0,200,240,0.08)' }}
         onMouseLeave={(e) => { e.currentTarget.style.background = syncing ? 'rgba(0,200,240,0.06)' : 'transparent' }}
       >
-        Sync
+        Full Sync
       </button>
     </div>
   )

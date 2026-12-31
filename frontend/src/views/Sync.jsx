@@ -44,6 +44,7 @@ export default function SyncPage() {
   const [lastApiLogTs, setLastApiLogTs] = useState(null)
   const [syncReq, setSyncReq] = useState({ days_ago: 90, max_emails: 100000 })
   const [autoScroll, setAutoScroll] = useState(true)
+  const [activeSyncType, setActiveSyncType] = useState(null)
   const [categorizing, setCategorizing] = useState(false)
   const [catResult, setCatResult] = useState(null)
   const [llmStatus, setLlmStatus] = useState(null)
@@ -107,6 +108,7 @@ export default function SyncPage() {
   }
 
   const startSync = async () => {
+    setActiveSyncType('full')
     await api.sync.start(syncReq)
     setApiLogs([])
     setLastApiLogTs(null)
@@ -116,16 +118,22 @@ export default function SyncPage() {
 
   const cancelSync = async () => {
     await api.sync.cancel()
+    setActiveSyncType(null)
     fetchAll()
   }
 
   const startIncremental = async () => {
+    setActiveSyncType('incremental')
     await api.sync.incremental()
     setApiLogs([])
     setLastApiLogTs(null)
     fetchAll()
     fetchLogs()
   }
+
+  useEffect(() => {
+    if (!isSyncing) setActiveSyncType(null)
+  }, [isSyncing])
 
   const runCategorize = async () => {
     setCategorizing(true)
@@ -172,7 +180,23 @@ export default function SyncPage() {
       <div className="p-6 space-y-4" style={{ border: '1px solid var(--border)' }}>
         <div className="flex items-end justify-between">
           <div>
-            <p className="text-[10px] tracking-[0.25em] uppercase text-base-400 mb-2">Emails in Database</p>
+            <div className="flex items-center gap-3 mb-2">
+              <p className="text-[10px] tracking-[0.25em] uppercase text-base-400">Emails in Database</p>
+              {isSyncing && activeSyncType && (
+                <span
+                  className="text-[9px] tracking-[0.2em] uppercase px-2 py-0.5 font-600"
+                  style={{
+                    color: activeSyncType === 'full' ? 'var(--accent)' : 'var(--ok)',
+                    border: `1px solid ${activeSyncType === 'full' ? 'rgba(0,200,240,0.4)' : 'rgba(34,197,94,0.4)'}`,
+                    background: activeSyncType === 'full' ? 'rgba(0,200,240,0.08)' : 'rgba(34,197,94,0.08)',
+                  }}
+                >
+                  {activeSyncType === 'full'
+                    ? `Full Sync · ${syncReq.days_ago ? `${syncReq.days_ago}d` : 'All mail'}`
+                    : 'Incremental Sync'}
+                </span>
+              )}
+            </div>
             <p
               className="font-display font-700 leading-none tabular-nums"
               style={{ fontSize: 56, color: isSyncing ? 'var(--accent)' : '#eeeeee' }}
@@ -289,7 +313,7 @@ export default function SyncPage() {
 
       {/* Start sync controls */}
       <div className="p-5 space-y-4" style={{ border: '1px solid var(--border)' }}>
-        <p className="text-[10px] tracking-[0.25em] uppercase text-base-400">Start New Sync</p>
+        <p className="text-[10px] tracking-[0.25em] uppercase text-base-400">Start Sync</p>
         <div className="flex gap-6 flex-wrap">
           <div className="space-y-1.5">
             <p className="text-[10px] tracking-wider uppercase text-base-400">Days back</p>
@@ -349,7 +373,7 @@ export default function SyncPage() {
               onMouseEnter={(e) => { e.currentTarget.style.background = 'rgba(0,200,240,0.12)' }}
               onMouseLeave={(e) => { e.currentTarget.style.background = 'rgba(0,200,240,0.06)' }}
             >
-              Start Sync
+              Full Sync
             </button>
           )}
           <button

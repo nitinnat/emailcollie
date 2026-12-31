@@ -7,7 +7,7 @@ from gmail_parser.config import settings as parser_settings
 
 
 class DashboardSettings(BaseSettings):
-    model_config = {"env_prefix": "DASHBOARD_"}
+    model_config = {"env_prefix": "DASHBOARD_", "env_file": ".env", "env_file_encoding": "utf-8", "extra": "ignore"}
 
     auth_enabled: bool = True
     google_client_id: str = ""

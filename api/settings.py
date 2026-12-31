@@ -17,6 +17,8 @@ class DashboardSettings(BaseSettings):
     session_secret: str = ""
     session_ttl_seconds: int = 86400
     https_only: bool = False
+    auto_sync_enabled: bool = False
+    auto_sync_interval_minutes: int = 15
     cors_origins: str = "http://localhost:5173"
     llm_provider: str = "anthropic"  # "anthropic" | "ollama"
     llm_model: str = "claude-haiku-4-5-20251001"

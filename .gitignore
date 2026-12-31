@@ -28,6 +28,8 @@ client_secret_*.json
 # Screenshots and playwright artifacts
 *.png
 *.jpg
+!docs/screenshots/*.png
+!docs/screenshots/*.jpg
 public/
 .playwright-mcp/
 

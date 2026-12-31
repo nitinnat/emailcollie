@@ -1,3 +1,4 @@
+import json
 import logging
 import threading
 import time
@@ -12,8 +13,10 @@ logger = logging.getLogger(__name__)
 
 from api import cache
 from api.log_buffer import log_buffer
+from api.settings import settings
 from gmail_parser import IngestionPipeline
 from gmail_parser.categorizer import categorize as do_categorize
+from gmail_parser.config import settings as parser_settings
 from gmail_parser.store import EmailStore
 
 SCRIPT_LOG = Path("/tmp/gmail_ingest.log")
@@ -31,8 +34,26 @@ _lock = threading.Lock()
 _cancel_sync = threading.Event()
 _cancel_llm = threading.Event()
 
-_AUTO_SYNC_INTERVAL_SECS = 30
-_auto_sync = {"enabled": True, "interval_hours": _AUTO_SYNC_INTERVAL_SECS / 3600, "next_run": time.time() + _AUTO_SYNC_INTERVAL_SECS}
+_AUTO_SYNC_FILE = Path(parser_settings.chroma_persist_dir) / "auto_sync.json"
+_AUTO_SYNC_INTERVAL_SECS = settings.auto_sync_interval_minutes * 60
+
+
+def _saved_auto_sync_enabled() -> bool:
+    if _AUTO_SYNC_FILE.exists():
+        return json.loads(_AUTO_SYNC_FILE.read_text())["enabled"]
+    return settings.auto_sync_enabled
+
+
+_auto_sync = {"enabled": _saved_auto_sync_enabled(), "interval_hours": _AUTO_SYNC_INTERVAL_SECS / 3600}
+_auto_sync["next_run"] = time.time() + _AUTO_SYNC_INTERVAL_SECS if _auto_sync["enabled"] else None
+
+
+def resume_auto_sync():
+    with _lock:
+        if not _auto_sync["enabled"] and _saved_auto_sync_enabled():
+            _auto_sync["enabled"] = True
+            _auto_sync["next_run"] = time.time() + _AUTO_SYNC_INTERVAL_SECS
+            logger.info("[auto_sync] resumed after login")
 
 MAX_EVENTS = 200
 
@@ -481,6 +502,8 @@ class AutoSyncRequest(BaseModel):
 
 @router.post("/auto")
 def set_auto_sync(req: AutoSyncRequest):
+    _AUTO_SYNC_FILE.parent.mkdir(parents=True, exist_ok=True)
+    _AUTO_SYNC_FILE.write_text(json.dumps({"enabled": req.enabled}))
     with _lock:
         _auto_sync["enabled"] = req.enabled
         if req.enabled:

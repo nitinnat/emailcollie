@@ -1,6 +1,6 @@
 import json
 from collections import defaultdict
-from datetime import datetime
+from datetime import date, datetime, timedelta
 from pathlib import Path
 from uuid import uuid4
 
@@ -41,6 +41,29 @@ def _get_llm_transactions(store: EmailStore) -> list[dict]:
             })
     return transactions
 
+
+_PERIOD_DAYS = {"daily": 1, "weekly": 7, "monthly": 30.44, "quarterly": 91.31, "annual": 365.25}
+
+
+def _recurring_monthly(txns: list[dict], today: date) -> dict[str, float]:
+    # Each recurring charge is one billing instance, so take each merchant's latest charge,
+    # drop merchants not billed within two periods (cancelled), and normalize to a month.
+    latest: dict[tuple[str, str], dict] = {}
+    for tx in txns:
+        if not tx.get("is_recurring") or tx.get("transaction_type") == "refund":
+            continue
+        key = (tx.get("merchant_normalized") or tx.get("merchant") or "Unknown", tx.get("currency") or "USD")
+        if key not in latest or (tx.get("date") or "") > (latest[key].get("date") or ""):
+            latest[key] = tx
+
+    monthly: dict[str, float] = defaultdict(float)
+    for (_, currency), tx in latest.items():
+        days = _PERIOD_DAYS.get(tx.get("recurrence_period"), _PERIOD_DAYS["monthly"])
+        if (tx.get("date") or "")[:10] >= (today - timedelta(days=2 * days)).isoformat():
+            monthly[currency] += float(tx.get("amount") or 0) * _PERIOD_DAYS["monthly"] / days
+    return {c: round(v, 2) for c, v in monthly.items()}
+
+
 _RULES_FILE = Path(parser_settings.chroma_persist_dir) / "expense_rules.json"
 
 
@@ -74,10 +97,7 @@ def _load_rules() -> dict:
         return json.loads(_RULES_FILE.read_text())
     return {
         "rules": [
-            {"name": "Chase Transactions", "senders": [], "keywords": ["you made a $"], "labels": [], "match_categories": [], "category": "Uncategorized", "system": True},
-            {"name": "Privacy.com", "senders": [], "keywords": ["was authorized at"], "labels": [], "match_categories": [], "category": "Uncategorized", "system": True},
-            {"name": "Amex Large Purchases", "senders": [], "keywords": ["large purchase approved"], "labels": [], "match_categories": [], "category": "Uncategorized", "system": True},
-            {"name": "WF Credit Card", "senders": [], "keywords": ["credit card purchase of"], "labels": [], "match_categories": [], "category": "Uncategorized", "system": True},
+            {"name": "Expenses Label", "senders": [], "keywords": [], "labels": ["Expenses"], "match_categories": [], "category": "Uncategorized", "system": True},
             {"name": "Custom Senders", "senders": [], "keywords": [], "labels": [], "match_categories": [], "category": "Uncategorized", "system": False},
         ],
         "include_ids": [],
@@ -350,7 +370,6 @@ def overview():
     by_transaction_type: dict[str, float] = defaultdict(float)
     by_payment_method: dict[str, int] = defaultdict(int)
     merchant_totals: dict[str, float] = defaultdict(float)
-    recurring_monthly: dict[str, float] = defaultdict(float)
 
     for tx in txns:
         amount = float(tx.get("amount") or 0)
@@ -377,16 +396,11 @@ def overview():
             except Exception:
                 pass
 
-        if tx.get("is_recurring"):
-            period = tx.get("recurrence_period") or "monthly"
-            divisor = {"annual": 12, "quarterly": 3, "weekly": 1 / 4.33}.get(period, 1)
-            recurring_monthly[currency] += amount / divisor if divisor > 1 else amount * abs(divisor)
-
     result = {
         "count": len(txns),
         "totals": {"by_currency": dict(totals)},
         "refunds": {"by_currency": dict(refunds)},
-        "recurring_monthly": {"by_currency": dict(recurring_monthly)},
+        "recurring_monthly": {"by_currency": _recurring_monthly(txns, datetime.now().date())},
         "monthly": [{"period": p, **dict(v)} for p, v in sorted(monthly.items())],
         "by_merchant_category": sorted(
             [{"category": k, "amount": round(v, 2)} for k, v in by_merchant_category.items()],

@@ -1,5 +1,21 @@
 # Implementation Log -- gmail-parser
 
+## 2026-12-16: Dashboard Bug Fixes
+
+Bugs found while screenshotting the dashboard with synthetic data.
+
+- **Recurring / mo** (`api/routers/expenses.py`): `overview()` summed every recurring charge over all history. Recurring is modeled per transaction (`is_recurring` + `recurrence_period`), so each charge is one billing instance. New `_recurring_monthly()` takes each merchant's latest recurring charge, drops merchants not billed within two periods (cancelled), and normalizes to a month (weekly was also inverted before). Tests: `tests/test_recurring_spend.py`.
+- **Spending chart ticks** (`Spending.jsx`): `(v/1000).toFixed(0)` rendered `$2k, $2k` for 1500/2000; now `Intl.NumberFormat` compact notation (`$1.5K`, `$2K`).
+- **Custom categories**: Senders dropdown only listed built-ins, so custom-category senders showed the first option. It now merges `/api/categories/custom`. `analytics/overview` and `analytics/categories` iterated `ALL_CATEGORIES` and dropped custom categories; both use `_category_counts()` over `get_all_category_names()`. Test: `tests/test_category_counts.py`.
+- **Auto-sync**: was in-memory only, always on after restart, every 30s, and login force-enabled it. Now off by default (`DASHBOARD_AUTO_SYNC_ENABLED`), interval `DASHBOARD_AUTO_SYNC_INTERVAL_MINUTES` (default 15), toggle persisted to `<chroma_persist_dir>/auto_sync.json`, and login only resumes it (after an `invalid_grant` pause) if the saved choice is on.
+- **tokenizers**: pinned `<1.0` (1.0 breaks ChromaDB's default embedding function); lock stays on 0.22.2.
+- **Default spending rules**: replaced bank-specific defaults with a generic `Expenses` label rule; added `docs/expense_rules.example.json`. Installs without `expense_rules.json` lose the old defaults.
+- **.gitignore**: allow `docs/screenshots/*.png|*.jpg`.
+
+Tests: `pytest tests` in `python:3.11-slim` (23 passed); frontend `vite build` in `node:22`.
+
+---
+
 ## 2026-02-20: Cloudflare Tunnel Deployment, Google OAuth (Web App), Mobile UX, Triage View
 
 ### Deployment: Cloudflare Tunnel + Public HTTPS

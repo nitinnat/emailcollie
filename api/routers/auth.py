@@ -118,7 +118,7 @@ def _post_login_sync():
     """Kick off an incremental sync (or recent fallback) after login."""
     try:
         from gmail_parser.ingestion import IngestionPipeline
-        from api.routers.sync import _run_incremental, _auto_sync, _lock
+        from api.routers.sync import _run_incremental, resume_auto_sync
         pipeline = IngestionPipeline()
         state = pipeline._store.get_sync_state()
         if state and state.get("last_history_id"):
@@ -126,11 +126,8 @@ def _post_login_sync():
             _run_incremental()
         else:
             logger.info("[auth] no history_id — skipping login sync (run full sync first)")
-        # Re-enable auto sync in case it was paused due to invalid_grant
-        with _lock:
-            if not _auto_sync["enabled"]:
-                _auto_sync["enabled"] = True
-                logger.info("[auth] re-enabled auto sync after login")
+        # Resume auto sync if it was paused due to invalid_grant and the user left it on
+        resume_auto_sync()
     except Exception as e:
         logger.warning("[auth] post-login sync failed: %s", e)
 
